@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0e0e19;
+    color: white;
+}
+
+header {
+    background: #19192f;
+    padding: 25px;
+    text-align: right;
+    border-bottom: 4px solid #ffbd00;
+}
+
+header h2 {
+    color: #ffbd00;
+    margin: 0;
+}
+
+header p {
+    color: #aaa;
+}
+
+.container {
+    min-height: 650px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 40px 8%;
+}
+
+.calculator {
+    background: #19192f;
+    padding: 24px;
+    border-radius: 22px;
+    width: 320px;
+}
+
+.calculator h4 {
+    color: #ffbd00;
+    text-align: center;
+}
+
+#display {
+    width: 100%;
+    height: 100px;
+    background: #0e0e19;
+    border: 2px solid #302b27;
+    border-radius: 13px;
+    color: white;
+    font-size: 32px;
+    text-align: right;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+}
+
+button {
+    height: 60px;
+    border: none;
+    border-radius: 13px;
+    background: #29293f;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #41415c;
+}
+
+.operator {
+    background: #39302a;
+    color: #ffbd00;
+}
+
+.clear {
+    background: #462735;
+    color: #ff5968;
+}
+
+.equal {
+    background: #ffbd00;
+    color: #111;
+    grid-column: span 2;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.keyboard {
+    background: #191715;
+    border: 1px solid #302b27;
+    border-radius: 12px;
+    margin: 0 7%;
+    padding: 18px;
+    text-align: right;
+    color: #aaa;
+}
+
+.keyboard h4 {
+    color: #ffbd00;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+@media (max-width: 500px) {
+    .container {
+        justify-content: center;
+        padding: 30px 15px;
+    }
+
+    .calculator {
+        width: 100%;
+        max-width: 320px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Assignment 01 - Interactive Calculator</h2>
+    <p>Week 08 - JavaScript Basics</p>
+</header>
+
+<div class="container">
+    <div class="calculator">
+
+        <h4>JAVASCRIPT Calculator</h4>
+
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="buttons">
+
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="clear" onclick="deleteLast()">⌫</button>
+            <button class="operator" onclick="percentage()">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+
+            <button class="zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+
+            <button class="equal" onclick="calculate()">=</button>
+
+        </div>
+    </div>
+</div>
+
+<div class="keyboard">
+    <h4>Keyboard Shortcuts</h4>
+    <p>
+        Use 0-9 for numbers, + - * / for operations,
+        Enter or = to calculate,
+        Escape to clear,
+        Backspace to delete.
+    </p>
+</div>
+
+<footer>
+    Al-Aqsa University - Web Design and Management 1
+</footer>
+
+<script>
+
+let expression = "";
+
+const display = document.getElementById("display");
+
+function updateDisplay() {
+    display.value = expression || "0";
+}
+
+function appendNumber(number) {
+    if (number === ".") {
+        let currentNumber = expression.split(/[+\-*/]/).pop();
+        if (currentNumber.includes(".")) return;
+    }
+
+    expression += number;
+    updateDisplay();
+}
+
+function appendOperator(operator) {
+    if (expression === "" && operator !== "-") return;
+
+    if (/[+\-*/]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += operator;
+    updateDisplay();
+}
+
+function clearDisplay() {
+    expression = "";
+    updateDisplay();
+}
+
+function deleteLast() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+function percentage() {
+    let match = expression.match(/(\d+\.?\d*)$/);
+
+    if (match) {
+        let result = Number(match[0]) / 100;
+        expression = expression.slice(0, -match[0].length) + result;
+        updateDisplay();
+    }
+}
+
+function calculate() {
+    if (!expression || /[+\-*/.]$/.test(expression)) return;
+
+    try {
+        if (!/^[0-9+\-*/.() ]+$/.test(expression)) {
+            throw new Error("Invalid");
+        }
+
+        let result = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(result)) {
+            throw new Error("Invalid");
+        }
+
+        expression = String(Number(result.toFixed(10)));
+        updateDisplay();
+
+    } catch (error) {
+        display.value = "Error";
+        expression = "";
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+
+    if (/^[0-9.]$/.test(event.key)) {
+        appendNumber(event.key);
+    }
+    else if (["+", "-", "*", "/"].includes(event.key)) {
+        appendOperator(event.key);
+    }
+    else if (event.key === "Enter" || event.key === "=") {
+        calculate();
+    }
+    else if (event.key === "Backspace") {
+        deleteLast();
+    }
+    else if (event.key === "Escape") {
+        clearDisplay();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
